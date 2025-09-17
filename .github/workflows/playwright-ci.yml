@@ -1,0 +1,52 @@
+# A descriptive name for our workflow, which will appear in the GitHub Actions tab.
+name: Playwright Tests
+
+# --- Triggers ---
+# This section defines when the workflow will run.
+on:
+  # Run on every push to the 'main' or 'master' branch.
+  push:
+    branches: [ main, master ]
+  # Run on every pull request that targets the 'main' or 'master' branch.
+  pull_request:
+    branches: [ main, master ]
+
+# --- Jobs ---
+# A workflow is made up of one or more jobs that run in parallel or sequentially.
+jobs:
+  # We define a single job called 'test'.
+  test:
+    # The type of runner that the job will run on. 'ubuntu-latest' is a standard, reliable choice.
+    runs-on: ubuntu-latest
+    
+    # The sequence of tasks that will be executed as part of the job.
+    steps:
+      # Step 1: Check out the repository code
+      # This is a standard action that downloads your code onto the runner.
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      # Step 2: Build the Docker image
+      # This executes the same command as our local shell script.
+      - name: Build Docker image
+        run: docker build -t wallee-playwright-tests .
+
+      # Step 3: Run the Playwright tests inside the container
+      # This runs the tests and ensures the report is generated inside the runner's workspace.
+      - name: Run Playwright tests
+        run: docker run --rm -v "$(pwd)/playwright-report:/app/playwright-report" wallee-playwright-tests
+
+      # Step 4: Upload the Playwright report as an artifact
+      # This is the crucial step for viewing the results.
+      - name: Upload Playwright report
+        # The 'if: always()' condition ensures that this step runs even if the previous
+        # 'Run Playwright tests' step fails. This is essential for debugging.
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          # The name of the artifact that will be generated.
+          name: playwright-report
+          # The local path on the runner where the report files are located.
+          path: playwright-report/
+          # The number of days to retain the artifact before it's automatically deleted.
+          retention-days: 7

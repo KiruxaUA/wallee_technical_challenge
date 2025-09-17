@@ -1,0 +1,10 @@
+# Dependencies
+/node_modules
+
+# Playwright reports and results
+/playwright-report/
+/test-results/
+
+# Operating System files
+.DS_Store
+Thumbs.db
